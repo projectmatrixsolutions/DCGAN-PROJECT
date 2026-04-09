@@ -1,0 +1,103 @@
+{% load static %}
+<html>
+<head>
+<title>DCGAN - Face Result</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="{% static 'style.css' %}"/>
+<style>
+.result-wrapper { display: flex; gap: 40px; align-items: flex-start; justify-content: center; flex-wrap: wrap; margin: 10px auto; }
+
+/* Real image panel */
+.real-panel { text-align: center; }
+.real-panel img { width: 256px; height: 256px; object-fit: cover; border: 3px solid #27ae60; border-radius: 6px; display: block; }
+.label-real { display: inline-block; margin-top: 10px; background: #27ae60; color: #fff; font-family: Georgia, serif; font-size: 11pt; font-weight: bold; padding: 5px 22px; border-radius: 4px; letter-spacing: 0.5px; }
+
+/* Fake grid panel */
+.fake-panel { text-align: center; }
+.fake-grid { display: grid; grid-template-columns: repeat(3, 180px); gap: 8px; }
+.fake-grid img { width: 180px; height: 180px; object-fit: cover; border: 2px solid #e74c3c; border-radius: 4px; display: block; }
+.label-fake { display: inline-block; margin-top: 10px; background: #e74c3c; color: #fff; font-family: Georgia, serif; font-size: 11pt; font-weight: bold; padding: 5px 22px; border-radius: 4px; letter-spacing: 0.5px; }
+
+.section-title { font-family: Georgia, serif; font-size: 12pt; font-weight: bold; color: #333; margin-bottom: 10px; }
+
+.back-btn { background: #2FACAC; color: #fff; border: none; padding: 9px 28px; font-size: 11pt; border-radius: 4px; cursor: pointer; font-family: Georgia, serif; text-decoration: none; display: inline-block; margin-top: 24px; }
+.back-btn:hover { background: #1d8888; color: #fff; text-decoration: none; }
+.nav-links { font-family: Georgia, serif; font-size: 10pt; margin-top: 14px; }
+.nav-links a { color: #2FACAC; margin: 0 10px; }
+.disc-note { font-family: Georgia, serif; font-size: 9.5pt; color: #777; margin-top: 18px; border-top: 1px solid #eee; padding-top: 10px; max-width: 620px; }
+.disc-note span.real-tag { color: #27ae60; font-weight: bold; }
+.disc-note span.fake-tag { color: #e74c3c; font-weight: bold; }
+</style>
+</head>
+<body>
+<div id="wrapper">
+    <div id="header">
+        <div id="logo">
+            <center><font size="4" color="black">Human Faces Generation using DCGAN</font></center>
+        </div>
+    </div>
+    <div id="menu">
+        <ul><center>
+            <li><a href="{% url 'TrainModel' %}"><font color="black">Model Info</font></a></li>
+            <li><a href="{% url 'DatasetStats' %}"><font color="black">Dataset Statistics</font></a></li>
+            <li><a href="{% url 'HumanFaces' %}"><font color="black">Image &rarr; Face</font></a></li>
+            <li><a href="{% url 'TexttoImage' %}"><font color="black">Text &rarr; Face</font></a></li>
+            <li><a href="{% url 'index' %}"><font color="black">Logout</font></a></li>
+        </center></ul>
+        <br class="clearfix" />
+    </div>
+    <div id="splash">
+        <img class="pic" src="{% static 'images/investor.jpg' %}" width="870" height="230" alt="" />
+    </div>
+    <br/>
+    <center>
+        <h3><b>Discriminator Result &mdash; Real vs. Fake</b></h3>
+
+        <div class="result-wrapper">
+
+            <!-- Real image -->
+            <div class="real-panel">
+                <div class="section-title">Uploaded Image</div>
+                <img src="{% static real_img %}" alt="Real face" />
+                <div><span class="label-real">&#10003; Real</span></div>
+            </div>
+
+            <!-- fake grid -->
+            <div class="fake-panel">
+                <div class="section-title">
+                    AI-Generated Faces
+                    {% if used_dcgan %}(DCGAN &mdash; derived from your face){% else %}(google/ddpm-celebahq-256){% endif %}
+                </div>
+                <div class="fake-grid" style="grid-template-columns: repeat(2, 180px);">
+                    {% for path in fake_paths %}
+                    <img src="{% static path %}" alt="Fake face {{ forloop.counter }}" />
+                    {% endfor %}
+                </div>
+                <div><span class="label-fake">&#10007; Fake (AI Generated)</span></div>
+            </div>
+
+        </div>
+
+        <div class="disc-note">
+            <b>Discriminator Labels:</b> &nbsp;
+            <span class="real-tag">Real</span> &mdash; the image you uploaded is a real photograph. &nbsp;|&nbsp;
+            <span class="fake-tag">Fake (AI Generated)</span> &mdash;
+            {% if used_dcgan %}
+            the 4 images were synthesised by the trained DCGAN generator using your face as input and do not correspond to any real person.
+            {% else %}
+            the images were synthesised by a diffusion model trained on CelebA-HQ and do not correspond to any real person.
+            {% endif %}
+        </div>
+
+        <a href="{% url 'HumanFaces' %}" class="back-btn">&#8592; Upload Another</a>
+
+        <div class="nav-links">
+            <a href="{% url 'HumanFaces' %}">Image &rarr; Face</a> &nbsp;|&nbsp;
+            <a href="{% url 'TexttoImage' %}">Text &rarr; Face</a> &nbsp;|&nbsp;
+            <a href="{% url 'DatasetStats' %}">Dataset Stats</a>
+        </div>
+        <br/><br/>
+    </center>
+</div>
+</body>
+</html>

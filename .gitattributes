@@ -1,0 +1,7 @@
+model/dcgan/*.index filter=lfs diff=lfs merge=lfs -text
+*.npy filter=lfs diff=lfs merge=lfs -text
+*.npz filter=lfs diff=lfs merge=lfs -text
+*.hdf5 filter=lfs diff=lfs merge=lfs -text
+*.pckl filter=lfs diff=lfs merge=lfs -text
+model/dcgan/*.data-* filter=lfs diff=lfs merge=lfs -text
+model/dcgan/*.meta filter=lfs diff=lfs merge=lfs -text

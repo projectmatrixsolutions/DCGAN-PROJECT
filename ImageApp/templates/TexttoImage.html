@@ -1,0 +1,135 @@
+{% load static %}
+<html>
+<head>
+<title>DCGAN - Text to Image</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="{% static 'style.css' %}"/>
+<style>
+.form-section { background: #f9f9f9; border: 1px solid #ddd; border-radius: 6px; padding: 24px 36px; display: inline-block; text-align: left; min-width: 560px; }
+.form-row { margin-bottom: 16px; }
+.form-row label { display: inline-block; width: 140px; font-weight: bold; color: #333; font-family: Georgia, serif; vertical-align: top; padding-top: 5px; }
+.form-row textarea { font-family: Georgia, serif; font-size: 10.5pt; padding: 6px 8px; border: 1px solid #aaa; border-radius: 3px; width: 340px; vertical-align: top; resize: vertical; }
+.hint { font-size: 9pt; color: #888; margin-top: 3px; margin-left: 144px; }
+.section-title { font-size: 10pt; font-weight: bold; color: #2FACAC; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 14px; }
+.btn-generate { background: #2FACAC; color: #fff; border: none; padding: 10px 36px; font-size: 12pt; border-radius: 4px; cursor: pointer; font-family: Georgia, serif; margin-top: 8px; }
+.btn-generate:hover { background: #1d8888; }
+.page-desc { color: #555; font-size: 10.5pt; margin-bottom: 18px; }
+#loading { display:none; margin-top:14px; color:#2FACAC; font-family:Georgia,serif; font-size:10.5pt; }
+.error-msg { color: red; font-family: Georgia, serif; font-size: 10pt; margin-bottom: 10px; }
+.how-box { background:#f0fbfb; border:1px solid #c0e8e8; border-radius:5px; padding:12px 20px;
+           max-width:580px; margin:0 auto 22px; text-align:left; font-family:Georgia,serif;
+           font-size:9.5pt; color:#444; line-height:1.7; }
+.how-box b { color:#2FACAC; }
+
+/* Sample prompts panel */
+.samples-panel { background:#fffbf0; border:1px solid #e8d88a; border-radius:5px; padding:12px 20px;
+                 max-width:580px; margin:0 auto 22px; text-align:left; font-family:Georgia,serif;
+                 font-size:9.5pt; color:#444; line-height:1.8; }
+.samples-panel b { color:#b8860b; }
+.sample-link { color:#2FACAC; cursor:pointer; text-decoration:underline dotted; font-style:italic; }
+.sample-link:hover { color:#1d8888; }
+</style>
+<script>
+function fillPrompt(text) {
+    document.forms["f1"]["prompt"].value = text;
+    document.forms["f1"]["prompt"].focus();
+}
+// Pre-fill from result page "Try Another" clicks
+window.addEventListener('load', function() {
+    var pre = sessionStorage.getItem('prefill_prompt');
+    if (pre) {
+        document.forms["f1"]["prompt"].value = pre;
+        sessionStorage.removeItem('prefill_prompt');
+    }
+});
+function validate(){
+    var token = document.forms["f1"]["hf_token"].value.trim();
+    if(!token.startsWith("hf_")){
+        window.alert("Please enter a valid Hugging Face token (starts with hf_).\nGet one free at huggingface.co/settings/tokens");
+        return false;
+    }
+    var prompt = document.forms["f1"]["prompt"].value.trim();
+    if(prompt == ""){
+        window.alert("Please enter a text description.");
+        return false;
+    }
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('btn-submit').disabled = true;
+    return true;
+}
+</script>
+</head>
+<body>
+<div id="wrapper">
+    <div id="header">
+        <div id="logo">
+            <center><font size="4" color="black">Human Faces Generation using DCGAN</font></center>
+        </div>
+    </div>
+    <div id="menu">
+        <ul><center>
+            <li><a href="{% url 'TrainModel' %}"><font color="black">Model Info</font></a></li>
+            <li><a href="{% url 'DatasetStats' %}"><font color="black">Dataset Statistics</font></a></li>
+            <li><a href="{% url 'HumanFaces' %}"><font color="black">Image &rarr; Face</font></a></li>
+            <li><a href="{% url 'TexttoImage' %}"><font color="black">Text &rarr; Image</font></a></li>
+            <li><a href="{% url 'index' %}"><font color="black">Logout</font></a></li>
+        </center></ul>
+        <br class="clearfix" />
+    </div>
+    <div id="splash">
+        <img class="pic" src="{% static 'images/investor.jpg' %}" width="870" height="230" alt="" />
+    </div>
+    <br/>
+    <center>
+        <h3><b>Text &rarr; Image Generation</b></h3>
+        <p class="page-desc">
+            Describe anything in plain text &mdash; <b>Stable Diffusion 2</b>
+            generates a matching image on Hugging Face servers.
+        </p>
+
+        <div class="how-box">
+            <b>How it works:</b><br/>
+            &bull; Your text prompt is sent to the <b>Hugging Face Inference API</b><br/>
+            &bull; Model: <b>stabilityai/stable-diffusion-2</b> (runs on HF servers, no local GPU needed)<br/>
+            &bull; The generated image is returned and displayed below<br/>
+            &bull; Results are also saved to <code>outputs/</code> for download
+        </div>
+
+        {% if samples %}
+        <div class="samples-panel">
+            <b>Sample prompts</b> &mdash; click any to fill the form:<br/>
+            {% for s in samples %}
+            <span class="sample-link" onclick="fillPrompt('{{ s|escapejs }}')">&bull; {{ s }}</span><br/>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form name="f1" method="post" action="{% url 'TexttoImageAction' %}" onsubmit="return validate()">
+            {% csrf_token %}
+            <div class="form-section">
+                <div class="section-title">Image Description</div>
+                {% if error %}<p class="error-msg">{{ error }}</p>{% endif %}
+
+                <div class="form-row">
+                    <label>HF Token :</label>
+                    <input type="password" name="hf_token" value="{{ hf_token }}" style="font-family:Georgia,serif;font-size:10pt;padding:5px 8px;border:1px solid #aaa;border-radius:3px;width:338px;" placeholder="hf_xxxxxxxxxxxxxxxxxxxxxxxx" />
+                    <div class="hint">Free token from <a href="https://huggingface.co/settings/tokens" target="_blank">huggingface.co/settings/tokens</a> &mdash; Read access is enough.</div>
+                </div>
+
+                <div class="form-row">
+                    <label>Text Prompt :</label>
+                    <textarea name="prompt" rows="4" placeholder="e.g. a girl with curly hair smiling in a park"></textarea>
+                    <div class="hint">Describe a scene, person, or object in plain English.</div>
+                </div>
+
+                <div class="form-row" style="text-align:center; margin-top:20px;">
+                    <input type="submit" id="btn-submit" value="Generate Image" class="btn-generate" />
+                </div>
+                <div id="loading">&#9696; Sending to Hugging Face API &hellip; please wait (up to ~30s)</div>
+            </div>
+        </form>
+        <br/><br/>
+    </center>
+</div>
+</body>
+</html>

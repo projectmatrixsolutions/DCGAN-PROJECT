@@ -1,0 +1,90 @@
+{% load static %}
+<html>
+<head>
+<title>DCGAN - Image to Face</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="{% static 'style.css' %}"/>
+<style>
+.form-section { background: #f9f9f9; border: 1px solid #ddd; border-radius: 6px; padding: 28px 40px; display: inline-block; text-align: left; min-width: 480px; }
+.form-row { margin-bottom: 18px; }
+.form-row label { display: inline-block; width: 160px; font-weight: bold; color: #333; font-family: Georgia, serif; vertical-align: top; padding-top: 5px; }
+.form-row input[type="file"] { font-family: Georgia, serif; font-size: 10.5pt; padding: 4px; border: 1px solid #aaa; border-radius: 3px; width: 280px; }
+.hint { font-size: 9pt; color: #888; margin-top: 3px; margin-left: 164px; }
+.btn-generate { background: #2FACAC; color: #fff; border: none; padding: 11px 40px; font-size: 12pt; border-radius: 4px; cursor: pointer; font-family: Georgia, serif; }
+.btn-generate:hover { background: #1d8888; }
+.page-desc { color: #555; font-size: 10.5pt; margin-bottom: 16px; }
+.how-box { background:#f0fbfb; border:1px solid #c0e8e8; border-radius:5px; padding:12px 20px; max-width:540px; margin:0 auto 22px; text-align:left; font-family:Georgia,serif; font-size:9.5pt; color:#444; line-height:1.7; }
+.how-box b { color: #2FACAC; }
+#loading { display:none; margin-top:14px; color:#2FACAC; font-family:Georgia,serif; font-size:10.5pt; }
+.error-msg { color:red; font-family:Georgia,serif; font-size:10pt; margin-bottom:10px; }
+</style>
+<script>
+function validate(){
+    if(document.forms["f1"]["t1"].value == ""){
+        alert("Please upload a face image.");
+        return false;
+    }
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('btn-submit').disabled = true;
+    return true;
+}
+</script>
+</head>
+<body>
+<div id="wrapper">
+    <div id="header">
+        <div id="logo">
+            <center><font size="4" color="black">Human Faces Generation using DCGAN</font></center>
+        </div>
+    </div>
+    <div id="menu">
+        <ul><center>
+            <li><a href="{% url 'TrainModel' %}"><font color="black">Model Info</font></a></li>
+            <li><a href="{% url 'DatasetStats' %}"><font color="black">Dataset Statistics</font></a></li>
+            <li><a href="{% url 'HumanFaces' %}"><font color="black">Image &rarr; Face</font></a></li>
+            <li><a href="{% url 'TexttoImage' %}"><font color="black">Text &rarr; Face</font></a></li>
+            <li><a href="{% url 'index' %}"><font color="black">Logout</font></a></li>
+        </center></ul>
+        <br class="clearfix" />
+    </div>
+    <div id="splash">
+        <img class="pic" src="{% static 'images/investor.jpg' %}" width="870" height="230" alt="" />
+    </div>
+    <br/>
+    <center>
+        <h3><b>Image &rarr; Face Generation</b></h3>
+        <p class="page-desc">
+            Upload any real face photo &mdash; the AI will generate
+            <b>9 unique synthetic faces</b> displayed in a 3&times;3 grid.
+        </p>
+
+        <div class="how-box">
+            <b>How it works:</b><br/>
+            &bull; Upload a real face &mdash; it is shown labelled <b>Real</b><br/>
+            &bull; The model <b>google/ddpm-celebahq-256</b> (trained on CelebA-HQ) generates 9 new face images<br/>
+            &bull; All 9 generated images are shown in a <b>3&times;3 grid</b> labelled <b>Fake (AI&nbsp;Generated)</b><br/>
+            &bull; Uploaded&nbsp;image&nbsp;= Real &nbsp;&bull;&nbsp; Generated&nbsp;images&nbsp;= Fake
+        </div>
+
+        {% if error %}<p class="error-msg">{{ error }}</p>{% endif %}
+
+        <form name="f1" method="post" action="{% url 'HumanFacesAction' %}"
+              enctype="multipart/form-data" onsubmit="return validate()">
+            {% csrf_token %}
+            <div class="form-section">
+                <div class="form-row">
+                    <label>Upload Face Photo :</label>
+                    <input type="file" name="t1" accept="image/*" />
+                    <div class="hint">JPG or PNG &mdash; any clear face photo.</div>
+                </div>
+                <div class="form-row" style="text-align:center; margin-top:22px;">
+                    <input type="submit" id="btn-submit" value="Generate 9 Fake Faces" class="btn-generate" />
+                </div>
+                <div id="loading">&#9696; Running DDPM generator (9 faces) &hellip; this may take a minute on CPU</div>
+            </div>
+        </form>
+        <br/><br/>
+    </center>
+</div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+{% load static %}
+<html>
+<head>
+<title>DCGAN - Dataset Statistics</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="{% static 'style.css' %}"/>
+<style>
+.stats-table { border-collapse: collapse; min-width: 420px; font-family: Georgia, serif; font-size: 10.5pt; }
+.stats-table th { background: #2FACAC; color: #fff; padding: 9px 18px; text-align: left; }
+.stats-table td { padding: 8px 18px; border-bottom: 1px solid #eee; color: #333; }
+.stats-table tr:nth-child(even) td { background: #f5fdfd; }
+.stats-table .num { text-align: right; font-weight: bold; }
+.section-title { font-size: 12pt; font-weight: bold; color: #2FACAC; margin: 22px 0 10px; font-family: Georgia, serif; }
+.chart-img { border: 1px solid #ddd; border-radius: 6px; max-width: 860px; }
+</style>
+</head>
+<body>
+<div id="wrapper">
+    <div id="header">
+        <div id="logo">
+            <center><font size="4" color="black">Human Faces Generation using DCGAN</font></center>
+        </div>
+    </div>
+    <div id="menu">
+        <ul><center>
+            <li><a href="{% url 'TrainModel' %}"><font color="black">Model Info</font></a></li>
+            <li><a href="{% url 'DatasetStats' %}"><font color="black">Dataset Statistics</font></a></li>
+            <li><a href="{% url 'HumanFaces' %}"><font color="black">Image &rarr; Face</font></a></li>
+            <li><a href="{% url 'TexttoImage' %}"><font color="black">Text &rarr; Face</font></a></li>
+            <li><a href="{% url 'index' %}"><font color="black">Logout</font></a></li>
+        </center></ul>
+        <br class="clearfix" />
+    </div>
+    <div id="splash">
+        <img class="pic" src="{% static 'images/investor.jpg' %}" width="870" height="230" alt="" />
+    </div>
+    <br/>
+    <center>
+        <h3><b>Dataset Statistics</b></h3>
+
+        <p class="section-title">Age Group Distribution</p>
+        <img class="chart-img" src="data:image/png;base64,{{ chart_b64 }}" alt="Distribution Charts" /><br/><br/>
+
+        <p class="section-title">Summary Table</p>
+        <table class="stats-table">
+            <tr>
+                <th>Age Group</th>
+                <th class="num">Raw Images</th>
+                <th class="num">Share (%)</th>
+            </tr>
+            {% for label, count, pct in table_rows %}
+            <tr>
+                <td>{{ label }}</td>
+                <td class="num">{{ count }}</td>
+                <td class="num">{{ pct }}</td>
+            </tr>
+            {% endfor %}
+            <tr>
+                <td><b>Total</b></td>
+                <td class="num"><b>{{ total }}</b></td>
+                <td class="num"><b>100.0</b></td>
+            </tr>
+        </table>
+        <br/>
+        <p style="font-family:Georgia,serif;font-size:10pt;color:#555;">
+            Face-verified cache: <b>{{ cache_size }} clean face crops</b> (150 per age group)
+            used for retrieval.
+        </p>
+        <br/>
+        <a href="javascript:history.back()" style="font-family:Georgia,serif;font-size:10pt;color:#2FACAC;">&#8592; Go Back</a>
+    </center>
+    <br/><br/>
+</div>
+</body>
+</html>

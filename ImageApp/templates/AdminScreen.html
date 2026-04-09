@@ -1,0 +1,67 @@
+{% load static %}
+<html>
+<head>
+<title>DCGAN - Dashboard</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="{% static 'style.css' %}"/>
+<style>
+.dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 740px; margin: 0 auto; }
+.dash-card { background: #f9f9f9; border: 1px solid #ddd; border-radius: 8px; padding: 26px 22px; text-align: center; text-decoration: none; color: #333; transition: box-shadow 0.2s; }
+.dash-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.13); text-decoration: none; }
+.dash-card .icon { font-size: 32pt; margin-bottom: 10px; }
+.dash-card .title { font-size: 12pt; font-weight: bold; color: #2FACAC; font-family: Georgia, serif; }
+.dash-card .desc  { font-size: 9.5pt; color: #777; margin-top: 6px; font-family: Georgia, serif; }
+.welcome { font-size: 11pt; color: #555; margin-bottom: 26px; font-family: Georgia, serif; }
+</style>
+</head>
+<body>
+<div id="wrapper">
+    <div id="header">
+        <div id="logo">
+            <center><font size="4" color="black">Human Faces Generation using DCGAN</font></center>
+        </div>
+    </div>
+    <div id="menu">
+        <ul><center>
+            <li><a href="{% url 'TrainModel' %}"><font color="black">Model Info</font></a></li>
+            <li><a href="{% url 'DatasetStats' %}"><font color="black">Dataset Statistics</font></a></li>
+            <li><a href="{% url 'HumanFaces' %}"><font color="black">Image &rarr; Face</font></a></li>
+            <li><a href="{% url 'TexttoImage' %}"><font color="black">Text &rarr; Face</font></a></li>
+            <li><a href="{% url 'index' %}"><font color="black">Logout</font></a></li>
+        </center></ul>
+        <br class="clearfix" />
+    </div>
+    <div id="splash">
+        <img class="pic" src="{% static 'images/investor.jpg' %}" width="870" height="230" alt="" />
+    </div>
+    <br/>
+    <center>
+        <h3><b>Admin Dashboard</b></h3>
+        <p class="welcome">{{ data }}</p>
+        <div class="dashboard-grid">
+            <a href="{% url 'TrainModel' %}" class="dash-card">
+                <div class="icon">&#128200;</div>
+                <div class="title">Model Info</div>
+                <div class="desc">Training history &amp; CNN vs Stable Diffusion comparison</div>
+            </a>
+            <a href="{% url 'DatasetStats' %}" class="dash-card">
+                <div class="icon">&#128202;</div>
+                <div class="title">Dataset Statistics</div>
+                <div class="desc">Age group distribution charts &amp; sample faces</div>
+            </a>
+            <a href="{% url 'HumanFaces' %}" class="dash-card">
+                <div class="icon">&#128247;</div>
+                <div class="title">Image &rarr; Face</div>
+                <div class="desc">Upload a face &mdash; generate a similar but unique face</div>
+            </a>
+            <a href="{% url 'TexttoImage' %}" class="dash-card">
+                <div class="icon">&#128172;</div>
+                <div class="title">Text &rarr; Face</div>
+                <div class="desc">Describe a face in plain text and generate it</div>
+            </a>
+        </div>
+    </center>
+    <br/><br/>
+</div>
+</body>
+</html>
